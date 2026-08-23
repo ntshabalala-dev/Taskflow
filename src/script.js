@@ -162,7 +162,7 @@ function toggleMenu() {
     const originalDeleteMessage = deleteMessage.innerHTML;
     const showAllTasksDiv = document.querySelector('#Projects__show-all.active');
     const AllTasksCount = document.querySelector('#Projects__item-count');
-    const Sortby = document.querySelector('#sort-select')
+    const sortBy = document.querySelector('#sort-select')
 
     const showAllTasks = () => {
         refreshAllTasksItemCount();
@@ -174,6 +174,7 @@ function toggleMenu() {
             // Set the show all todos button to active, if current project is selected
             // Re-renders all todos instead of per-project
             if (currentProject) {
+                sortBy.selectedIndex = 0;
                 currentProject.classList.remove('active');
                 showAllTasksDiv.classList.add('selected');
                 renderAllProjectItems();
@@ -390,8 +391,8 @@ function toggleMenu() {
             const title = editTitleInput.value;
             const description = editDescriptionInput.value;
 
-            if (!title.trim() || !description.trim()) {
-                alert('Title and description are required.');
+            if (!title.trim()) {
+                alert('Title is required.');
                 return;
             }
 
@@ -1003,7 +1004,20 @@ function toggleMenu() {
             return
         }
 
+        sortTodosBy(todos);
+
         createTodos(projectItemsContainer, todos)
+    }
+
+    const sortTodosBy = (todos, sortby = 'due-date') => {
+        if (sortby == 'due-date') {
+            todos.sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate));
+        } else if (sortby == 'creation-date') {
+            todos.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+        } else if (sortby == 'priority') {
+            const weights = { "High": 1, "Medium": 2, "Low": 3 };
+            todos.sort((a, b) => weights[a.priority] - weights[b.priority]);
+        }
     }
 
     /**
@@ -1019,6 +1033,8 @@ function toggleMenu() {
             console.error('No items found');
             return
         }
+
+        sortTodosBy(todos);
 
         createTodos(projectItemsContainer, todos)
     }
@@ -1162,6 +1178,7 @@ function toggleMenu() {
                 removeDeleteAllBtn();
                 if (showAllTasksDiv.classList.contains('selected')) {
                     const projectsPlaceholder = document.querySelector('.project-items__title-text.placeholder');
+                    sortBy.selectedIndex = 0;
                     showAllTasksDiv.classList.remove('selected');
                     projectsPlaceholder.textContent = 'Project: ';
                     // To show the project name again after moving from
@@ -1279,8 +1296,22 @@ function toggleMenu() {
         }
     }
 
-    Sortby.addEventListener('change', (e) => {
-        console.log(e.target.value)
+    sortBy.addEventListener('change', (e) => {
+        let todos = [];
+        if (showAllTasksDiv.classList.contains('selected')) {
+            console.log(e.target.value);
+            todos = Todos.findAll();
+        } else {
+            const selectedProjectId = document.querySelector('#projects__list button.active').dataset.projectId
+            todos = Todos.findAllByProject(selectedProjectId)
+        }
+        const projectItemsContainer = document.querySelector('.project-items__todos');
+        projectItemsContainer.innerHTML = '';
+
+        sortTodosBy(todos, e.target.value);
+
+        createTodos(projectItemsContainer, todos)
+        console.log('sorted');
     })
 
     createEditProjectDialogControls();
