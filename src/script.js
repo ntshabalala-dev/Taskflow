@@ -14,6 +14,8 @@ import trim from 'validator/lib/trim.js';
 import Toastify from 'toastify-js';
 import "toastify-js/src/toastify.css";
 import folderSvg from './Assets/icons/folder.svg';
+import { format } from "date-fns";
+
 
 function taskFlowController() {
 
@@ -163,6 +165,8 @@ function toggleMenu() {
     const showAllTasksDiv = document.querySelector('#Projects__show-all.active');
     const AllTasksCount = document.querySelector('#Projects__item-count');
     const sortBy = document.querySelector('#sort-select')
+    const log = console.log;
+
 
     const showAllTasks = () => {
         refreshAllTasksItemCount();
@@ -194,7 +198,6 @@ function toggleMenu() {
         const projectTitleToUpdate = document.querySelector('.project-items__title #project-title');
         const projectsPlaceholder = document.querySelector('.project-items__title-text.placeholder');
         showAllTasksDiv.classList.remove('selected');
-        // projectTitle.style.display = 'inline-block';
         projectsPlaceholder.textContent = 'Project: ';
         projectTitleToUpdate.style.display = 'inline-block';
     }
@@ -215,10 +218,15 @@ function toggleMenu() {
         }
 
         const renderItemsAfterClear = () => {
-            console.log(showAllTasksDiv)
             showAllTasksDiv.classList.contains('selected')
                 ? renderAllProjectItems()
                 : renderProjectItems(currentProject.dataset.projectId);
+        }
+
+        const clearButtonPress = () => {
+            searchInput.value = '';
+            removeClearButton();
+            renderItemsAfterClear();
         }
 
         // Show clear button when user clicks on search input
@@ -231,8 +239,6 @@ function toggleMenu() {
 
         // Search bar input
         searchInput.addEventListener('input', function (e) {
-            console.log('hee');
-            console.log(clearSearchButton)
             if (c == 0) {
                 clearSearchButton.classList.toggle('show');
                 c = -1;
@@ -246,21 +252,15 @@ function toggleMenu() {
 
         // Clear search input when clear button is clicked
         clearSearchButton.addEventListener('mousedown', () => {
-            searchInput.value = '';
-            removeClearButton();
-            renderItemsAfterClear();
+            clearButtonPress();
         })
 
-        searchInput.addEventListener('blur', (e) => {
-            //removeClearButton();
-        });
-
+        // Search button
         searchButton.addEventListener('click', (e) => {
             const searchTerm = appController.cleanData(searchInput.value);
             console.log('Search term:', searchTerm);
             if (searchTerm.length === 0) {
-                //renderProjectItems(currentProject.dataset.projectId, searchTerm);
-                return
+                return;
             }
             showAllTasksDiv.classList.contains('selected')
                 ? renderAllProjectItems(searchTerm)
@@ -270,11 +270,11 @@ function toggleMenu() {
         // todo enter & esc key event
         searchInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey) {
-
+                searchButton.click();
             }
 
             if (e.key === 'Escape' && !e.shiftKey) {
-
+                clearButtonPress();
             }
         });
 
@@ -369,7 +369,6 @@ function toggleMenu() {
     }
 
     const editTodoDialogControls = () => {
-        const cancelEditBtn = document.querySelector('#cancel-edit-btn');
         const saveEditBtn = document.querySelector('#save-edit-btn');
         const editTitleInput = document.querySelector('#edit-todo-title');
         const editDescriptionInput = document.querySelector('#edit-todo-description');
@@ -427,18 +426,11 @@ function toggleMenu() {
 
             editTodoDialog.close();
         });
-
-        // editTodoDialog.addEventListener('click', (e) => {
-        //     if (e.target === editTodoDialog) {
-        //         editTodoDialog.close();
-        //     }
-        // });
     }
 
     const createEditProjectDialogControls = () => {
         const openCreateProjectDialog = document.querySelector('#open-create-project-dialog-btn');
         const createProjectDialog = document.querySelector('#create-edit-project-dialog');
-        const createProjectBtn = document.querySelector('#create-edit-project-btn');
         const form = document.querySelector('#create-edit-project-form');
         // Create project dialog
         openCreateProjectDialog.addEventListener('click', () => {
@@ -1042,7 +1034,6 @@ function toggleMenu() {
     // Helper.
     const createTodos = (container, todos) => {
         todos.forEach((todo) => {
-            //console.log(todo);
             const projectItem = document.createElement('div');
             projectItem.dataset.todoId = todo.id;
             projectItem.classList.add('todo', 'project-items__todo', 'todo-grid');
@@ -1065,7 +1056,8 @@ function toggleMenu() {
 
             const projectItemDueDate = document.createElement('span');
             projectItemDueDate.id = 'project-item__due-date';
-            projectItemDueDate.textContent = todo.dueDate ? new Date(todo.dueDate).toLocaleDateString() : 'No due date';
+            projectItemDueDate.textContent = todo.dueDate ? format(new Date(todo.dueDate), "d MMM yyyy") : 'No due date';
+            log(format(new Date(todo.dueDate), "d MMM yyyy"));
 
             const projectItemPriority = document.createElement('span');
             projectItemPriority.id = 'project-item__priority';
@@ -1129,7 +1121,6 @@ function toggleMenu() {
 
                         if (e.key === 'Escape' && !e.shiftKey) {
                             isSubmitting = true;
-                            console.log('Escape pressed');
                             this.replaceWith(revertTarget);
                         }
                     });
@@ -1210,7 +1201,6 @@ function toggleMenu() {
             const checkBoxes = document.querySelectorAll('.project-items__todos input[type="checkbox"]');
 
             const isChecked = e.target.checked;
-            console.log('Select all items:', isChecked);
             checkBoxes.forEach(checkbox => {
                 checkbox.checked = isChecked;
             });
@@ -1236,7 +1226,6 @@ function toggleMenu() {
             checkbox.addEventListener('change', () => {
                 //convert node list to array
                 const isChecked = Array.from(checkBoxes).some(cb => cb.checked);
-                console.log('Checkbox changed:', isChecked);
                 // show the delete all button if all items are checked
                 deleteSelectedBtn.classList.toggle('show', isChecked);
 
@@ -1245,7 +1234,6 @@ function toggleMenu() {
                 if (checkBoxes.length === selectedCheckboxes.length) {
                     projectItemsSelector.checked = true;
                 }
-                // console.log(selectedCheckboxes.length);
             });
         });
     }
@@ -1299,7 +1287,6 @@ function toggleMenu() {
     sortBy.addEventListener('change', (e) => {
         let todos = [];
         if (showAllTasksDiv.classList.contains('selected')) {
-            console.log(e.target.value);
             todos = Todos.findAll();
         } else {
             const selectedProjectId = document.querySelector('#projects__list button.active').dataset.projectId
@@ -1311,7 +1298,6 @@ function toggleMenu() {
         sortTodosBy(todos, e.target.value);
 
         createTodos(projectItemsContainer, todos)
-        console.log('sorted');
     })
 
     createEditProjectDialogControls();
@@ -1328,33 +1314,3 @@ function toggleMenu() {
     closeDialogOnOutsideClick();
     showAllTasks();
 })();
-
-
-// let a = new Todo('Test', 'This is a test todo', p.id);
-// let b = new Todo('Test2', 'This is another test todo', p2.id);
-// let c = new Todo('Test3', 'This is a third test todo', p.id);
-
-// console.log(p.id);
-// console.log(a.project);
-
-
-// console.log(Todos.findAllByProject(p.id));
-
-/*
-
-//console.log(localStorage.getItem('todos'));
-let s = localStorage.getItem('todos');
-console.log(JSON.parse(s));
-
-b.edit('Test3 Edited', 'This is an edited test todo', 'Test Project Edited');
-
-s = localStorage.getItem('todos');
-console.error(JSON.parse(s));
-
-b.delete();
-
-s = localStorage.getItem('todos');
-console.log(JSON.parse(s));
-
- */
-//localStorage.clear();
