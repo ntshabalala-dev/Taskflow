@@ -116,14 +116,10 @@ function toggleMenu() {
 
     function handleTabletChange(mediaQuery) {
         // e.matches is true if the screen is 1024px wide or more
-        console.log('Media query matches:', mediaQuery);
         if (mediaQuery.matches) {
-            console.log('Screen is at least 1024px wide (Desktop/Tablet)');
             // Run your desktop-specific JavaScript here
-            console.log('dsd')
             toggleHamburgerMenu();
         } else {
-            console.log('Screen is less than 1024px wide (Mobile)');
             // Run your mobile-specific JavaScript here
             projects.classList.remove('active');
             hamburger.classList.remove('active');
@@ -258,7 +254,6 @@ function toggleMenu() {
         // Search button
         searchButton.addEventListener('click', (e) => {
             const searchTerm = appController.cleanData(searchInput.value);
-            console.log('Search term:', searchTerm);
             if (searchTerm.length === 0) {
                 return;
             }
@@ -280,7 +275,6 @@ function toggleMenu() {
 
         projectsSearchButton.addEventListener('input', function (e) {
             if (!e.shiftKey) {
-                console.log(this.value);
                 renderProjects(this.value);
                 renderProjectTitleAndItems()
                 projectsButtonHelper();
@@ -300,22 +294,17 @@ function toggleMenu() {
     }
 
     const confirmDeleteDialogControls = () => {
-        // console.log(entity instanceof entity);
         const confirmDeleteBtn = document.querySelector('#confirm-delete-btn');
 
         confirmDeleteBtn.addEventListener('click', () => {
             const receivedObject = localStorage.getItem('entity') ?? null;
             let entity = receivedObject ? JSON.parse(receivedObject) : null;
 
-            console.log('Entity to delete:', entity);
-            console.log('Entity type:', entity ? entity.constructor.name : 'null');
-
             if (!entity) return;
 
             const activeProjectButton = document.querySelector('#projects__list button.active');
 
             if (Array.isArray(entity)) {
-                console.log('Deleting multiple todos:', entity.length);
                 entity.forEach(todoId => {
                     const todo = Todos.findById(todoId);
                     if (todo instanceof Todo) {
@@ -403,8 +392,6 @@ function toggleMenu() {
                 newPriority: editPrioritySelect.value
             };
 
-            console.log('Edit data: ', data);
-
             todo.edit(data);
 
             const activeProjectButton = document.querySelector('#projects__list button.active');
@@ -446,7 +433,6 @@ function toggleMenu() {
         });
 
         form.addEventListener('submit', function (e) {
-            console.log('submit');
             e.preventDefault();
             const formData = new FormData(this);
             try {
@@ -475,7 +461,6 @@ function toggleMenu() {
                         newDescription: description,
                     };
                     const editedProject = document.querySelector(`[data-project-id="${projectId}"]`);
-                    console.log('Edit data: ', data);
                     const project = Projects.findById(projectId);
                     project.edit(data);
                     const projectTodoCount = Todos.findAllByProject(project.id).length;
@@ -514,7 +499,6 @@ function toggleMenu() {
     const createTodoDialogControls = () => {
         const openCreateTodoDialog = document.querySelector('#project-items__create-todo-btn');
         const createTodoDialog = document.querySelector('#create-todo-dialog');
-        const createTodoBtn = document.querySelector('#create-todo-btn');
         const projectSelect = document.querySelector('#project-select');
 
         openCreateTodoDialog.addEventListener('click', () => {
@@ -523,7 +507,6 @@ function toggleMenu() {
             projectSelect.innerHTML = '';
 
             projects.forEach(project => {
-                console.log(project);
                 const option = document.createElement('option');
                 option.name = project.name;
                 option.value = project.id;
@@ -544,9 +527,7 @@ function toggleMenu() {
                 const projectId = formData.get('project-user-choice');
                 const dueDate = formData.get('todo-due-date') || null;
                 const priority = formData.get('priority-user-choice');
-
                 const todo = new Todo(title, description, projectId, dueDate, priority);
-                console.log(todo);
 
                 // Clear form inputs
                 form.reset();
@@ -554,7 +535,6 @@ function toggleMenu() {
                 // Re-render project items if the new todo belongs to the currently viewed project
                 const activeProjectButton = document.querySelector('#projects__list button.active');
                 let check = activeProjectButton && activeProjectButton.dataset.projectId === projectId;
-                console.log(check);
                 if (activeProjectButton && activeProjectButton.dataset.projectId === projectId) {
                     renderProjectItems(projectId);
                 } else if (showAllTasksDiv.classList.contains('selected')) {
@@ -583,7 +563,6 @@ function toggleMenu() {
             console.error(error);
             return;
         }
-        console.log(projects);
         projectsList.innerHTML = '';
 
 
@@ -591,8 +570,6 @@ function toggleMenu() {
             const folderIcon = document.createElement('img');
             folderIcon.src = folderSvg;
             folderIcon.alt = 'Folder Icon';
-            console.log(folderIcon);
-
             const projectElement = document.createElement('button');
             const projectTodoCount = Todos.findAllByProject(project.id).length;
             if (index == 0) {
@@ -651,12 +628,10 @@ function toggleMenu() {
             controlSpan.appendChild(chevronBtn);
         }
 
-        console.log('we got here')
         controlSpan.append(editBtn, deleteBtn);
 
         // @card = cardelement
         const createExpandedCard = (card, todo) => {
-            //const todo = Todos.findById(todoId);
             // Column 1: Todo Title
             const titleInput = document.createElement("input");
             titleInput.type = "text";
@@ -775,7 +750,6 @@ function toggleMenu() {
 
             formControlButtonsContainer.append(saveBtn, markCompleteBtn, deleteToDoBtn);
 
-            console.log(todo.createdAt)
             const CreatedAtDate = document.createElement('span');
 
             CreatedAtDate.textContent = 'Created: ' + new Date(todo.createdAt).toISOString().split('T')[0];
@@ -790,11 +764,8 @@ function toggleMenu() {
         // two seperate control pockets are required
         controlSpan.addEventListener('click', (e) => {
             // Prevent the click from propagating to the project button
-            console.log('we got here 2')
             e.stopPropagation();
             const target = e.target;
-            console.log(controlElement.classList.contains('project'));
-
             const setDialogEntity = (entity) => {
                 const entities = document.querySelectorAll('.entity');
                 entities.forEach(element => {
@@ -817,23 +788,16 @@ function toggleMenu() {
 
                 if (target === editBtn || target === editIcon) {
                     // Handle edit project
-                    console.log('Edit project', projectId);
-
                     editProjectDialog.querySelector('#project-name').value = project.name;
                     editProjectDialog.querySelector('#project-description').value = project.description;
                     projectDialogTitle.textContent = 'Edit Project';
                     prjSaveEditBtn.textContent = 'Save Changes';
-
                     prjSaveEditBtn.dataset.ProjectId = project.id;
 
                     editProjectDialog.showModal();
                 } else if (target === deleteBtn || target === deleteIcon) {
                     // Handle delete project
-                    console.log('Delete project', project.id);
-                    //confirmDeleteDialogControls(project);
-
                     localStorage.setItem('entity', JSON.stringify(project));
-
                     setDialogEntity('Project');
                     confirmDeleteDialog.showModal();
                 }
@@ -856,12 +820,11 @@ function toggleMenu() {
                         formButtons.addEventListener('click', (e) => {
                             e.preventDefault();
                             const target = e.target;
-                            console.log(target.id)
                             const dueDateElement = controlElement.querySelector('#project-item__due-date');
 
                             if (target.id === 'expanded-save-btn') {
                                 const formData = new FormData(expandedCardContainerForm);
-                                console.log([...formData]);
+                                // console.log([...formData]);
                                 const activeProjectButton = document.querySelector('#projects__list button.active');
                                 const newDescription = appController.cleanData(formData.get('todo-description') ?? todo.description);
                                 const newDueDate = appController.cleanData(formData.get('todo-due-date') ?? todo.dueDate);
@@ -902,7 +865,6 @@ function toggleMenu() {
                                 }
                                 appController.toast('✓ Todo Updated Successfully!', 'success');
                             } else if (target.id === 'expanded-complete-btn') {
-                                console.log(controlElement);
                                 todo.toggleComplete();
                                 const checkboxElement = controlElement.querySelector('#project-item__select');
                                 const dueDateElement = controlElement.querySelector('.form-control__duedate #todo-due-date');
@@ -935,7 +897,6 @@ function toggleMenu() {
                         chevronIcon.src = chevronDownSvg;
                         chevronIcon.alt = 'expand';
                         const expandedCard = controlElement.querySelector('.expanded-card.open');
-                        console.log(controlElement);
                         if (expandedCard && expandedCard.parentNode === controlElement) {
                             controlElement.removeChild(expandedCard);
                         }
