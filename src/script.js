@@ -177,6 +177,28 @@ function toggleMenu() {
 	const sortBy = document.querySelector("#sort-select");
 	const log = console.log;
 
+	// Expand a textarea vertically to fit its content
+	const autoGrow = (textarea) => {
+		textarea.style.height = "auto";
+		textarea.style.height = `${textarea.scrollHeight}px`;
+	};
+
+	// Grow any textarea (static or dynamically created) as the user types
+	document.addEventListener("input", (event) => {
+		if (event.target.matches("textarea")) {
+			autoGrow(event.target);
+		}
+	});
+
+	// Grow pre-filled textareas whenever a dialog opens (e.g. editing a todo/project)
+	document.querySelectorAll("dialog").forEach((dialog) => {
+		dialog.addEventListener("toggle", () => {
+			if (dialog.open) {
+				dialog.querySelectorAll("textarea").forEach(autoGrow);
+			}
+		});
+	});
+
 	const showAllTasks = () => {
 		refreshAllTasksItemCount();
 		showAllTasksDiv.querySelector("button").addEventListener("click", () => {
